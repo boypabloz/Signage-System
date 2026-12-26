@@ -6,11 +6,11 @@ import { Screen } from './types';
 // Read from environment variables or use defaults
 const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const API_URL = rawApiUrl.trim().replace(/\/+$/, '');
-const SCREEN_TOKEN = import.meta.env.VITE_SCREEN_TOKEN || '';
 
-// Support query parameter override: ?code=L08BY01
+// Support query parameter override: ?code=LOBBY01&token=xxx
 const urlParams = new URLSearchParams(window.location.search);
 const SIGNAGE_CODE = (urlParams.get('code') || import.meta.env.VITE_SIGNAGE_CODE || '').trim();
+const SCREEN_TOKEN = urlParams.get('token') || import.meta.env.VITE_SCREEN_TOKEN || '';
 
 function App() {
   const [screen, setScreen] = useState<Screen | null>(null);
@@ -21,6 +21,12 @@ function App() {
 
   useEffect(() => {
     if (!signageCode) return;
+
+    // Validate screen token
+    if (!SCREEN_TOKEN) {
+      setError('Screen token missing. Add ?token=xxx to URL or set VITE_SCREEN_TOKEN');
+      return;
+    }
 
     // Load screen data from API
     fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
