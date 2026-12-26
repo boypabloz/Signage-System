@@ -68,7 +68,8 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
     try {
       speakQueueNumber(currentNumber, loketName);
     } catch (error) {
-      console.error('TTS failed:', error);
+      console.warn('TTS not available (browser security policy):', error);
+      // TTS is optional - continue without it
     }
   };
 
@@ -107,9 +108,15 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
   // Enable audio on first user interaction
   useEffect(() => {
     const enableAudio = () => {
-      console.log('✅ User interacted - Audio enabled');
+      console.log('✅ User interacted - Enabling audio...');
+      
+      // Unlock Web Speech API by speaking empty text
       if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance('');
+        utterance.volume = 0; // Silent
+        window.speechSynthesis.speak(utterance);
+        console.log('✅ Speech API unlocked');
       }
     };
 
