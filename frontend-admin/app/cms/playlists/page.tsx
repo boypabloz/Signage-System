@@ -19,7 +19,7 @@ import {
 import { CmsShell } from '../../../src/components/CmsShell';
 import { useAuth } from '../../../src/context/AuthContext';
 import { useI18n } from '../../../src/i18n/I18nContext';
-import { apiFetch, ApiError, getApiBaseUrl } from '../../../src/lib/api';
+import { apiFetch, ApiError, getApiBaseUrl, getStoredTokens } from '../../../src/lib/api';
 
 interface MediaAsset {
   id: string;
@@ -131,12 +131,21 @@ export default function PlaylistsPage() {
 
   async function fetchPlaylistItems(playlistId: string) {
     try {
-      const response = await apiFetch<Playlist>(`/api/v1/playlists/${playlistId}`);
-      console.log('📦 Full response:', response);
+      // Use direct fetch to bypass apiFetch auto-unwrap bug
+      const tokens = getStoredTokens();
+      const response = await fetch(`${getApiBaseUrl()}/api/v1/playlists/${playlistId}`, {
+        headers: {
+          'Authorization': `Bearer ${tokens?.accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
       
-      // Handle both wrapped and unwrapped responses
-      const playlist = (response as any).data || response;
-      console.log('📦 Playlist object:', playlist);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch playlist: ${response.status}`);
+      }
+      
+      const playlist = await response.json();
+      console.log('📦 Playlist from direct fetch:', playlist);
       console.log('📦 Items:', playlist.items);
       
       setPlaylistItems(playlist.items || []);
