@@ -45,7 +45,7 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
           ...prev,
           {
             id: Date.now(),
-            clientId: screen.signageCode,
+            clientId: screen.signageCode || (screen as any).code || 'UNKNOWN',
             slotNumber,
             loketName,
             currentNumber,

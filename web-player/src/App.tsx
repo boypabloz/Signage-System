@@ -6,6 +6,7 @@ import { Screen } from './types';
 // Read from environment variables or use defaults
 const rawApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const API_URL = rawApiUrl.trim().replace(/\/+$/, '');
+const SCREEN_TOKEN = import.meta.env.VITE_SCREEN_TOKEN || '';
 
 // Support query parameter override: ?code=L08BY01
 const urlParams = new URLSearchParams(window.location.search);
@@ -49,10 +50,12 @@ function App() {
         }
       });
 
-    // Setup WebSocket connection
+    // Setup WebSocket connection with screen token
     const socketInstance = io(API_URL, {
       transports: ['websocket', 'polling'],
-      query: { signageCode },
+      query: {
+        screenToken: SCREEN_TOKEN,
+      },
     });
 
     setSocket(socketInstance);
@@ -69,9 +72,34 @@ function App() {
       console.log('❌ WebSocket disconnected');
     });
 
-    // Listen for layout update events
-    socketInstance.on(`layout:${signageCode}`, (data) => {
-      console.log('📡 Received layout update', data);
+    // Send heartbeat every 30s
+    const heartbeatInterval = setInterval(() => {
+      if (socketInstance.connected) {
+        socketInstance.emit('heartbeat', { timestamp: Date.now() });
+        console.log('💓 Heartbeat sent');
+      }
+    }, 30000);
+
+    // Listen for content update events
+    socketInstance.on('content:update', (data) => {
+      console.log('📡 Received content update', data);
+      
+      // Reload screen data
+      fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
+        .then((res) => res.json())
+        .then((result) => {
+          const screenData = result?.data ?? result;
+          setScreen(screenData);
+          localStorage.setItem('screen_data', JSON.stringify(screenData));
+        })
+        .catch((err) => {
+          console.error('Failed to reload screen:', err);
+        });
+    });
+
+    // Listen for layout changed events
+    socketInstance.on('layout:changed', (data) => {
+      console.log('📡 Received layout:changed', data);
       
       // Reload screen data
       fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
@@ -87,8 +115,8 @@ function App() {
     });
 
     // Listen for queue call events
-    socketInstance.on(`queue:${signageCode}`, (data) => {
-      console.log('📡 Received queue call', data);
+    socketInstance.on('queue:call', (data) => {
+      console.log('📡 Received queue:call', data);
       
       // Forward to ScreenPlayer component via global handler
       if ((window as any).__handleQueueCall) {
@@ -97,6 +125,7 @@ function App() {
     });
 
     return () => {
+      clearInterval(heartbeatInterval);
       socketInstance.disconnect();
     };
   }, [signageCode]);
