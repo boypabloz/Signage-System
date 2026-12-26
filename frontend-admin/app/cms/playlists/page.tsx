@@ -35,10 +35,10 @@ interface MediaAsset {
 
 interface PlaylistItem {
   id: string;
-  mediaId: string;
-  durationSeconds: number;
-  sortOrder: number;
-  media: MediaAsset;
+  mediaAssetId: string;
+  durationSec: number;
+  orderIndex: number;
+  mediaAsset: MediaAsset;
 }
 
 interface Playlist {
@@ -614,7 +614,7 @@ export default function PlaylistsPage() {
                 <h2 className="text-2xl font-bold text-gray-900">{selectedPlaylist.name}</h2>
                 <p className="text-sm text-gray-600 mt-1">
                   {playlistItems.length} item{playlistItems.length !== 1 ? 's' : ''} •{' '}
-                  Total duration: {formatDuration(playlistItems.reduce((sum, item) => sum + item.durationSeconds, 0))}
+                  Total duration: {formatDuration(playlistItems.reduce((sum, item) => sum + item.durationSec, 0))}
                 </p>
               </div>
               <button
@@ -641,19 +641,19 @@ export default function PlaylistsPage() {
                         {index + 1}
                       </div>
                       <div className="flex-shrink-0">
-                        {getMediaIcon(item.media.mimetype)}
+                        {getMediaIcon(item.mediaAsset.mimetype)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-gray-900 truncate">
-                          {item.media.title}
+                          {item.mediaAsset.title}
                         </div>
                         <div className="text-sm text-gray-500 truncate">
-                          {item.media.filename}
+                          {item.mediaAsset.filename}
                         </div>
                       </div>
                       <div className="flex-shrink-0 flex items-center gap-1 text-sm text-gray-600">
                         <Clock className="w-4 h-4" />
-                        {formatDuration(item.durationSeconds)}
+                        {formatDuration(item.durationSec)}
                       </div>
                       {canUpdate && (
                         <div className="flex-shrink-0 flex items-center gap-1">
