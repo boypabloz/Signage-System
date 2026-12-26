@@ -132,6 +132,8 @@ export default function PlaylistsPage() {
   async function fetchPlaylistItems(playlistId: string) {
     try {
       const playlist = await apiFetch<Playlist>(`/api/v1/playlists/${playlistId}`);
+      console.log('📦 Fetched playlist:', playlist);
+      console.log('📦 Items:', playlist.items);
       setPlaylistItems(playlist.items || []);
     } catch (err) {
       console.error('Failed to fetch playlist items:', err);
@@ -159,6 +161,10 @@ export default function PlaylistsPage() {
     await fetchAvailableMedia();
     setShowItemsModal(true);
     setShowAddItemForm(false);
+    
+    // Debug logs
+    console.log('🔍 Debug - canUpdate:', canUpdate);
+    console.log('🔍 Debug - playlistItems:', playlistItems);
   }
 
   async function handleCreate() {
