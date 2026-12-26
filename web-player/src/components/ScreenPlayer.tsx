@@ -13,6 +13,29 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
   const [queueSlots, setQueueSlots] = useState<QueueSlot[]>([]);
   const [highlightedSlot, setHighlightedSlot] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  const playNotificationSound = () => {
+    if (!audioContextRef.current) {
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+
+    const ctx = audioContextRef.current;
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    oscillator.frequency.value = 800;
+    oscillator.type = 'sine';
+
+    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.5);
+  };
 
   // Auto-scale to fit screen
   useEffect(() => {
@@ -29,23 +52,19 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
 
   // Handle queue updates
   const handleQueueCall = (event: QueueCallEvent) => {
-    console.log('🎯 handleQueueCall triggered:', event);
     const { slotNumber, loketName, currentNumber } = event;
 
     // Update queue slots
     setQueueSlots((prev) => {
-      console.log('📊 Current queue slots:', prev);
       const existing = prev.find((s) => s.slotNumber === slotNumber);
       
       if (existing) {
-        console.log('✏️ Updating existing slot', slotNumber);
         return prev.map((s) =>
           s.slotNumber === slotNumber
             ? { ...s, loketName, currentNumber, updatedAt: new Date().toISOString() }
             : s
         );
       } else {
-        console.log('➕ Adding new slot', slotNumber);
         return [
           ...prev,
           {
@@ -64,20 +83,17 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
     setHighlightedSlot(slotNumber);
     setTimeout(() => setHighlightedSlot(null), 5000);
 
-    // Text-to-speech
+    // Audio notification
     try {
-      speakQueueNumber(currentNumber, loketName);
+      playNotificationSound();
     } catch (error) {
-      console.warn('TTS not available (browser security policy):', error);
-      // TTS is optional - continue without it
+      console.warn('Audio notification failed:', error);
     }
   };
 
   // Expose handler for parent component
   useEffect(() => {
-    // Store handler in window for external access
     (window as any).__handleQueueCall = handleQueueCall;
-    console.log('✅ Registered window.__handleQueueCall');
   }, []);
 
   // Fetch existing queue slots on mount
@@ -94,7 +110,6 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
           
           if (config.queueSlots && Array.isArray(config.queueSlots)) {
             setQueueSlots(config.queueSlots);
-            console.log('✅ Loaded existing queue slots:', config.queueSlots.length, config.queueSlots);
           }
         }
       } catch (error) {
@@ -108,15 +123,12 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
   // Enable audio on first user interaction
   useEffect(() => {
     const enableAudio = () => {
-      console.log('✅ User interacted - Enabling audio...');
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
       
-      // Unlock Web Speech API by speaking empty text
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance('');
-        utterance.volume = 0; // Silent
-        window.speechSynthesis.speak(utterance);
-        console.log('✅ Speech API unlocked');
+      if (audioContextRef.current.state === 'suspended') {
+        audioContextRef.current.resume();
       }
     };
 

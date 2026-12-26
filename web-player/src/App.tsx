@@ -67,7 +67,7 @@ function App() {
     setSocket(socketInstance);
 
     socketInstance.on('connect', () => {
-      console.log('✅ WebSocket connected');
+      // Connected
     });
 
     socketInstance.on('connect_error', (err) => {
@@ -75,21 +75,18 @@ function App() {
     });
 
     socketInstance.on('disconnect', () => {
-      console.log('❌ WebSocket disconnected');
+      // Disconnected
     });
 
     // Send heartbeat every 30s
     const heartbeatInterval = setInterval(() => {
       if (socketInstance.connected) {
         socketInstance.emit('heartbeat', { timestamp: Date.now() });
-        console.log('💓 Heartbeat sent');
       }
     }, 30000);
 
     // Listen for content update events
     socketInstance.on('content:update', (data) => {
-      console.log('📡 Received content update', data);
-      
       // Reload screen data
       fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
         .then((res) => res.json())
@@ -105,8 +102,6 @@ function App() {
 
     // Listen for layout changed events
     socketInstance.on('layout:changed', (data) => {
-      console.log('📡 Received layout:changed', data);
-      
       // Reload screen data
       fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
         .then((res) => res.json())
@@ -122,15 +117,9 @@ function App() {
 
     // Listen for queue call events
     socketInstance.on('queue:call', (data) => {
-      console.log('📡 Received queue:call', data);
-      console.log('🔍 Checking window.__handleQueueCall:', typeof (window as any).__handleQueueCall);
-      
       // Forward to ScreenPlayer component via global handler
       if ((window as any).__handleQueueCall) {
-        console.log('✅ Calling __handleQueueCall with data:', data);
         (window as any).__handleQueueCall(data);
-      } else {
-        console.error('❌ window.__handleQueueCall is not defined!');
       }
     });
 
