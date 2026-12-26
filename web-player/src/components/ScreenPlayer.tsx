@@ -73,6 +73,31 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
     (window as any).__handleQueueCall = handleQueueCall;
   }, []);
 
+  // Fetch existing queue slots on mount
+  useEffect(() => {
+    const fetchQueueSlots = async () => {
+      try {
+        const clientId = (screen as any).code || screen.signageCode;
+        if (!clientId) return;
+
+        const response = await fetch(`${apiUrl}/api/signage/${clientId}`);
+        if (response.ok) {
+          const result = await response.json();
+          const config = result.data || result;
+          
+          if (config.queueSlots && Array.isArray(config.queueSlots)) {
+            setQueueSlots(config.queueSlots);
+            console.log('✅ Loaded existing queue slots:', config.queueSlots.length, config.queueSlots);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch queue slots:', error);
+      }
+    };
+
+    fetchQueueSlots();
+  }, [screen, apiUrl]);
+
   // Enable audio on first user interaction
   useEffect(() => {
     const enableAudio = () => {
