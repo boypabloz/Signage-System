@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react'
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://s7s-signage-system-production.up.railway.app').replace(/\/+$/, '');
-const CLIENT_ID = 'PRAMITHA-1'
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://signage-system-production-7.up.railway.app').replace(/\/+$/, '');
+const CLIENT_ID = 'LOBBY01' // Changed from PRAMITHA-1
 
 interface QueueSlot {
   id: number
