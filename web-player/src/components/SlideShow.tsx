@@ -4,9 +4,10 @@ interface Props {
   slides: string[];
   position: { x: number; y: number; w: number; h: number };
   duration?: number; // Durasi dalam milliseconds
+  style?: React.CSSProperties;
 }
 
-function SlideShow({ slides, position, duration = 5000 }: Props) {
+function SlideShow({ slides, position, duration = 5000, style }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
@@ -23,11 +24,7 @@ function SlideShow({ slides, position, duration = 5000 }: Props) {
     return (
       <div
         style={{
-          position: 'absolute',
-          left: position.x,
-          top: position.y,
-          width: position.w,
-          height: position.h,
+          ...style,
           backgroundColor: '#1a1a1a',
           display: 'flex',
           justifyContent: 'center',
@@ -46,11 +43,7 @@ function SlideShow({ slides, position, duration = 5000 }: Props) {
   return (
     <div
       style={{
-        position: 'absolute',
-        left: position.x,
-        top: position.y,
-        width: position.w,
-        height: position.h,
+        ...style,
         overflow: 'hidden',
         borderRadius: 8,
         border: '2px solid #fff',
@@ -64,6 +57,10 @@ function SlideShow({ slides, position, duration = 5000 }: Props) {
           height: '100%',
           objectFit: 'cover',
           transition: 'opacity 0.5s ease',
+        }}
+        onError={(e) => {
+          console.error('Image failed to load:', slides[currentIndex]);
+          e.currentTarget.style.display = 'none';
         }}
       />
     </div>

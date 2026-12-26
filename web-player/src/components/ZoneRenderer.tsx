@@ -155,13 +155,13 @@ function ZoneRenderer({ zone, apiUrl, queueSlots = [], highlightedSlot }: Props)
     if (allImages) {
       // Render as slideshow
       return (
-        <div key={zone.id} style={style}>
-          <SlideShow
-            slides={mediaItems.map((m) => m.url)}
-            position={position}
-            duration={mediaItems[0]?.duration * 1000 || 5000}
-          />
-        </div>
+        <SlideShow
+          key={zone.id}
+          slides={mediaItems.map((m) => m.url)}
+          position={position}
+          duration={mediaItems[0]?.duration * 1000 || 5000}
+          style={style}
+        />
       );
     } else if (hasVideos) {
       // Render as video player
@@ -170,20 +170,23 @@ function ZoneRenderer({ zone, apiUrl, queueSlots = [], highlightedSlot }: Props)
         .map((m) => m.url);
 
       return (
-        <div key={zone.id} style={style}>
-          <VideoPlayer videos={videoUrls} position={position} />
-        </div>
+        <VideoPlayer
+          key={zone.id}
+          videos={videoUrls}
+          position={position}
+          style={style}
+        />
       );
     } else {
       // Mixed content - treat as slideshow
       return (
-        <div key={zone.id} style={style}>
-          <SlideShow
-            slides={mediaItems.map((m) => m.url)}
-            position={position}
-            duration={5000}
-          />
-        </div>
+        <SlideShow
+          key={zone.id}
+          slides={mediaItems.map((m) => m.url)}
+          position={position}
+          duration={5000}
+          style={style}
+        />
       );
     }
   }
