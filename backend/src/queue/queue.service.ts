@@ -17,8 +17,7 @@ export class QueueService {
 
   /**
    * Update queue slot (upsert)
-   * Maps clientId to DEFAULT tenant for MVP
-   * Legacy operator panel doesn't know about tenants
+   * Maps clientId to screen's tenant
    */
   async updateQueueSlot(
     clientId: string,
@@ -26,8 +25,13 @@ export class QueueService {
     loketName: string,
     currentNumber: string,
   ) {
-    // For MVP: all legacy clients belong to DEFAULT tenant
-    const tenantId = 'DEFAULT';
+    // Get screen's tenantId from clientId (screen code)
+    const screen = await this.prisma.screen.findFirst({
+      where: { code: clientId },
+      select: { tenantId: true },
+    });
+
+    const tenantId = screen?.tenantId || 'default';
 
     // Check if slot exists
     const existing = await this.prisma.queueSlot.findUnique({
@@ -58,7 +62,7 @@ export class QueueService {
       // Create new slot
       return this.prisma.queueSlot.create({
         data: {
-          tenantId, // Map to DEFAULT tenant
+          tenantId,
           clientId,
           slotNumber,
           loketName,
