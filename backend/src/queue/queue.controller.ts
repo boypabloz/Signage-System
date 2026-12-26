@@ -45,12 +45,25 @@ export class QueueController {
       currentNumber,
     );
 
+    // Lookup screen by code to get screenId and tenantId
+    const screen = await this.queueService.getScreenByCode(clientId);
+
     // Emit WebSocket event untuk panggilan antrian (untuk animasi & TTS)
+    // Legacy emit (for old players)
     this.signageGateway.emitQueue(clientId, {
       slotNumber: slotNumber,
       loketName: loketName,
       currentNumber: currentNumber,
     });
+
+    // Modern emit (for new screen mode players)
+    if (screen) {
+      this.signageGateway.emitQueueCall(screen.tenantId, screen.id, {
+        slotNumber: slotNumber,
+        loketName: loketName,
+        currentNumber: currentNumber,
+      });
+    }
 
     // Get updated full config dan emit refresh
     const config = await this.signageService.getSignageConfig(clientId);

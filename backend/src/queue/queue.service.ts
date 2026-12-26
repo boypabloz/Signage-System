@@ -82,4 +82,18 @@ export class QueueService {
       orderBy: { slotNumber: 'asc' },
     });
   }
+
+  /**
+   * Get screen by code (for WebSocket room lookup)
+   */
+  async getScreenByCode(code: string) {
+    return this.prisma.screen.findFirst({
+      where: { code },
+      select: {
+        id: true,
+        code: true,
+        tenantId: true,
+      },
+    });
+  }
 }
