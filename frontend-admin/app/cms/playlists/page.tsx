@@ -131,9 +131,14 @@ export default function PlaylistsPage() {
 
   async function fetchPlaylistItems(playlistId: string) {
     try {
-      const playlist = await apiFetch<Playlist>(`/api/v1/playlists/${playlistId}`);
-      console.log('📦 Fetched playlist:', playlist);
+      const response = await apiFetch<Playlist>(`/api/v1/playlists/${playlistId}`);
+      console.log('📦 Full response:', response);
+      
+      // Handle both wrapped and unwrapped responses
+      const playlist = (response as any).data || response;
+      console.log('📦 Playlist object:', playlist);
       console.log('📦 Items:', playlist.items);
+      
       setPlaylistItems(playlist.items || []);
     } catch (err) {
       console.error('Failed to fetch playlist items:', err);
