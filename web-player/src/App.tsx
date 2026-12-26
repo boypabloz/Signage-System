@@ -123,10 +123,14 @@ function App() {
     // Listen for queue call events
     socketInstance.on('queue:call', (data) => {
       console.log('📡 Received queue:call', data);
+      console.log('🔍 Checking window.__handleQueueCall:', typeof (window as any).__handleQueueCall);
       
       // Forward to ScreenPlayer component via global handler
       if ((window as any).__handleQueueCall) {
+        console.log('✅ Calling __handleQueueCall with data:', data);
         (window as any).__handleQueueCall(data);
+      } else {
+        console.error('❌ window.__handleQueueCall is not defined!');
       }
     });
 

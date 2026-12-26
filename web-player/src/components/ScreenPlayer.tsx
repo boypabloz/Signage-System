@@ -29,18 +29,23 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
 
   // Handle queue updates
   const handleQueueCall = (event: QueueCallEvent) => {
+    console.log('🎯 handleQueueCall triggered:', event);
     const { slotNumber, loketName, currentNumber } = event;
 
     // Update queue slots
     setQueueSlots((prev) => {
+      console.log('📊 Current queue slots:', prev);
       const existing = prev.find((s) => s.slotNumber === slotNumber);
+      
       if (existing) {
+        console.log('✏️ Updating existing slot', slotNumber);
         return prev.map((s) =>
           s.slotNumber === slotNumber
             ? { ...s, loketName, currentNumber, updatedAt: new Date().toISOString() }
             : s
         );
       } else {
+        console.log('➕ Adding new slot', slotNumber);
         return [
           ...prev,
           {
@@ -71,6 +76,7 @@ function ScreenPlayer({ screen, apiUrl }: Props) {
   useEffect(() => {
     // Store handler in window for external access
     (window as any).__handleQueueCall = handleQueueCall;
+    console.log('✅ Registered window.__handleQueueCall');
   }, []);
 
   // Fetch existing queue slots on mount
