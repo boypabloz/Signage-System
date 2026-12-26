@@ -16,6 +16,8 @@ function App() {
   const [screen, setScreen] = useState<Screen | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [isOnline, setIsOnline] = useState(false);
   const [signageCode, setSignageCode] = useState(SIGNAGE_CODE);
   const [inputCode, setInputCode] = useState('');
 
@@ -29,6 +31,7 @@ function App() {
     }
 
     // Load screen data from API
+    setLoading(true);
     fetch(`${API_URL}/api/signage/screens/code/${signageCode}`)
       .then(async (res) => {
         if (!res.ok) {
@@ -41,12 +44,14 @@ function App() {
         const screenData = result?.data ?? result;
         setScreen(screenData);
         setError(null);
+        setLoading(false);
         localStorage.setItem('signage_code', signageCode);
         localStorage.setItem('screen_data', JSON.stringify(screenData));
       })
       .catch((err) => {
         console.error('Failed to load screen:', err);
         setError(err.message);
+        setLoading(false);
         
         // Try to load from cache
         const cached = localStorage.getItem('screen_data');
@@ -67,15 +72,16 @@ function App() {
     setSocket(socketInstance);
 
     socketInstance.on('connect', () => {
-      // Connected
+      setIsOnline(true);
     });
 
     socketInstance.on('connect_error', (err) => {
       console.error('❌ WebSocket connect_error:', err.message);
+      setIsOnline(false);
     });
 
     socketInstance.on('disconnect', () => {
-      // Disconnected
+      setIsOnline(false);
     });
 
     // Send heartbeat every 30s
@@ -195,8 +201,43 @@ function App() {
     );
   }
 
-  // Loading screen
-  if (!screen && !error) {
+  // Loading screen with spinner
+  if (loading && !screen) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '100vh',
+          background: '#000',
+          color: '#fff',
+          fontSize: '24px',
+          gap: '24px',
+        }}
+      >
+        <div className="spinner" style={{
+          width: '50px',
+          height: '50px',
+          border: '5px solid rgba(255,255,255,0.1)',
+          borderTop: '5px solid #fff',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+        }} />
+        <style>
+          {`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}
+        </style>
+        <div>Loading Screen...</div>
+        <div style={{ fontSize: '16px', opacity: 0.7 }}>
+          Code: {signageCode}
+        </div>
+      </div>
+    );
+  }
+
+  // Loading screen (old - for backward compatibility)
+  if (!screen && !error && !loading) {
     return (
       <div
         style={{
@@ -262,7 +303,29 @@ function App() {
     );
   }
 
-  return <ScreenPlayer screen={screen!} apiUrl={API_URL} />;
+  return (
+    <>
+      <ScreenPlayer screen={screen!} apiUrl={API_URL} />
+      
+      {/* Connection status indicator */}
+      {!isOnline && (
+        <div style={{
+          position: 'fixed',
+          bottom: '20px',
+          right: '20px',
+          background: 'rgba(255,0,0,0.8)',
+          color: '#fff',
+          padding: '8px 16px',
+          borderRadius: '8px',
+          fontSize: '14px',
+          fontWeight: 'bold',
+          zIndex: 9999,
+        }}>
+          🔴 Offline - Reconnecting...
+        </div>
+      )}
+    </>
+  );
 }
 
 export default App;
